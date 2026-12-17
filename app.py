@@ -13,11 +13,14 @@ st.set_page_config(
 st.title("🎓 University Major Advisor")
 
 st.write(
-    "Discover university majors that match "
-    "your interests, academic subjects, and skills."
+    "Discover university majors that match your "
+    "interests, academic preferences, and skills."
 )
 
-st.info("Answer the following questions to discover your top 5 majors.")
+st.info(
+    "Answer the following 10 questions to discover "
+    "your most suitable university majors."
+)
 
 with st.form("advisor_form"):
 
@@ -29,45 +32,70 @@ with st.form("advisor_form"):
             question["question"],
             options=list(question["options"].keys()),
             format_func=lambda x, q=question: q["options"][x][0],
+            index=None,
             key=f"question_{index}"
         )
 
         answers.append(choice)
 
-    submitted = st.form_submit_button("Get My Recommendations")
+    submitted = st.form_submit_button(
+        "Get My Recommendations",
+        use_container_width=True
+    )
+
 
 if submitted:
 
-    student_data = {
-        "interests": [],
-        "subjects": [],
-        "skills": []
-    }
+    if None in answers:
 
-    for question, choice in zip(QUESTIONS, answers):
+        st.warning(
+            "Please answer all 10 questions before continuing."
+        )
 
-        category = question["category"]
+    else:
 
-        selected_value = question["options"][choice][1]
+        student_data = {
+            "interests": [],
+            "subjects": [],
+            "skills": []
+        }
 
-        student_data[category].append(selected_value)
+        for question, choice in zip(QUESTIONS, answers):
 
-    results = recommend_majors(student_data)
+            category = question["category"]
 
-    st.success("Your recommendations are ready!")
+            selected_value = question["options"][choice][1]
 
-    st.subheader("Your Top 5 Recommended Majors")
+            student_data[category].append(selected_value)
 
-    for index, result in enumerate(results, start=1):
+        results = recommend_majors(student_data)
 
-        st.write(f"### {index}. {result['major']}")
+        st.success("Your recommendations are ready!")
 
-        st.write(f"Category: {result['category']}")
+        st.subheader("Your Top 5 Recommended Majors")
 
-        st.progress(result["score"] / 100)
+        for index, result in enumerate(results, start=1):
 
-        st.write(f"Compatibility: {result['score']}%")
+            st.write(f"### {index}. {result['major']}")
 
-        st.divider()
+            st.write(f"Category: {result['category']}")
 
-    st.caption("Thank you for using University Major Advisor!")
+            st.progress(result["score"] / 100)
+
+            st.write(
+                f"Compatibility: {result['score']}%"
+            )
+
+            st.divider()
+
+
+st.divider()
+
+st.subheader("About the Developer")
+
+st.write(
+    "University Major Advisor was developed by "
+    "Mohammed Al-Ahdal."
+)
+
+st.caption("Developed by Mohammed Al-Ahdal | Python Project")
